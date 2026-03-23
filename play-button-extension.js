@@ -38,12 +38,25 @@
       var el = buttons[i];
       if (el.classList.contains("lampa-play-extension-btn")) continue;
 
-      var text = (el.textContent || "").trim().toLowerCase();
-      if (/^play$|watch|смотреть|воспроизвести|трейлер/.test(text)) return el;
+      var className = (el.className || "").toLowerCase();
+      // Skip known non-play actions.
+      if (/more|menu|book|favorite|like|rate|trailer|share|options/.test(className)) continue;
 
-      var iconClass = (el.className || "").toLowerCase();
-      if (iconClass.indexOf("play") !== -1 || iconClass.indexOf("watch") !== -1) return el;
+      var text = (el.textContent || "").trim().toLowerCase();
+      if (/^play$|watch|смотреть|воспроизвести|продолжить|continue/.test(text)) return el;
+
+      // In Lampa, view button usually has `view` class.
+      if (/\bview\b/.test(className) || className.indexOf("play") !== -1 || className.indexOf("watch") !== -1) {
+        return el;
+      }
     }
+
+    // Fallback for common Lampa markup variants.
+    var bySelector =
+      container.querySelector(".full-start-new__button.view, .full-start__button.view") ||
+      document.querySelector(".full-start-new__button.view, .full-start__button.view");
+    if (bySelector && !bySelector.classList.contains("lampa-play-extension-btn")) return bySelector;
+
     return null;
   }
 
